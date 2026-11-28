@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0a080c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Для Женьки — наша история">
+    <title>Для Женьки ❤️</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0a080c;
+            --paper: #faf7f3;
+            --paper-warm: #fdf9f4;
+            --rose: #c95a6e;
+            --rose-soft: #e8a5b3;
+            --rose-pale: #f5d6dc;
+            --gold: #c49a3a;
+            --gold-light: #e8c96d;
+            --gold-pale: #f5e6b8;
+            --charcoal: #1a181b;
+            --slate: #3d393e;
+            --mist: rgba(250, 247, 243, 0.9);
+            --mist-dark: rgba(10, 8, 12, 0.85);
+            --glass: rgba(250, 247, 243, 0.06);
+            --glass-border: rgba(250, 247, 243, 0.1);
+            --shadow-soft: rgba(10, 8, 12, 0.25);
+            --shadow-rose: rgba(201, 90, 110, 0.35);
+            --shadow-gold: rgba(196, 154, 58, 0.3);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --ink: #faf7f3;
+                --paper: #0a080c;
+                --paper-warm: #121014;
+                --rose: #d67a8c;
+                --rose-soft: #e8a5b3;
+                --rose-pale: #3d2a2e;
+                --gold: #d4a843;
+                --gold-light: #e8c96d;
+                --gold-pale: #3d3628;
+                --charcoal: #faf7f3;
+                --slate: #c8c4c9;
+                --mist: rgba(10, 8, 12, 0.9);
+                --mist-dark: rgba(250, 247, 243, 0.1);
+                --glass: rgba(250, 247, 243, 0.04);
+                --glass-border: rgba(250, 247, 243, 0.08);
+                --shadow-soft: rgba(0, 0, 0, 0.5);
+                --shadow-rose: rgba(214, 122, 140, 0.3);
+                --shadow-gold: rgba(212, 168, 67, 0.25);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            font-size: 16px;
+        }
+
+        /* ============ CANVAS LAYER ============ */
+        #canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ============ SCROLL CONTAINER ============ */
+        .scroll-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            scroll-snap-type: y proximity;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            scroll-behavior: smooth;
+        }
+        .scroll-wrapper::-webkit-scrollbar { display: none; }
+
+        .scene {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Allow scenes to be taller than viewport if content needs it */
+        .scene > * {
+            flex-shrink: 0;
+        }
+
+        /* ============ PARALLAX LAYERS ============ */
+        .parallax-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .parallax-layer--back { transform: translateZ(-100px) scale(1.3); }
+        .parallax-layer--mid { transform: translateZ(-50px) scale(1.15); }
+        .parallax-layer--front { transform: translateZ(0); }
+
+        /* ============ SCENE 1: COVER ============ */
+        .scene--cover {
+            justify-content: center;
+            align-items: center;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        .cover-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 90vw;
+            padding: 0 24px;
+        }
+
+        .cover-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(48px, 14vw, 96px);
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+            color: var(--ink);
+            opacity: 0;
+            transform: translateY(40px) scale(0.95);
+            animation: titleReveal 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+        }
+
+        .cover-title em {
+            font-style: italic;
+            font-weight: 400;
+            color: var(--rose);
+            display: inline-block;
+        }
+
+        @keyframes titleReveal {
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .cover-divider {
+            margin: clamp(24px, 5vw, 40px) auto;
+            width: 120px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--rose), var(--gold), transparent);
+            position: relative;
+            opacity: 0;
+            animation: dividerReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) 1.2s forwards;
+        }
+
+        .cover-divider::before,
+        .cover-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            transform: translateY(-50%);
+            animation: jewelPulse 3s ease-in-out infinite;
+        }
+        .cover-divider::before { left: -18px; background: var(--rose); animation-delay: 0s; }
+        .cover-divider::after { right: -18px; background: var(--gold); animation-delay: 1.5s; }
+
+        @keyframes dividerReveal {
+            from { opacity: 0; transform: scaleX(0); }
+            to { opacity: 1; transform: scaleX(1); }
+        }
+
+        @keyframes jewelPulse {
+            0%, 100% { transform: translateY(-50%) scale(1); opacity: 0.6; }
+            50% { transform: translateY(-50%) scale(1.4); opacity: 1; }
+        }
+
+        .cover-date {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(18px, 4vw, 28px);
+            color: var(--gold);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 1.6s forwards;
+        }
+
+        .cover-date span {
+            display: inline-block;
+            animation: digitPop 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+        }
+        .cover-date span:nth-child(1) { animation-delay: 1.7s; }
+        .cover-date span:nth-child(2) { animation-delay: 1.8s; }
+        .cover-date span:nth-child(3) { animation-delay: 1.9s; }
+        .cover-date span:nth-child(4) { animation-delay: 2.0s; }
+        .cover-date span:nth-child(5) { animation-delay: 2.1s; }
+        .cover-date span:nth-child(6) { animation-delay: 2.2s; }
+        .cover-date span:nth-child(7) { animation-delay: 2.3s; }
+        .cover-date span:nth-child(8) { animation-delay: 2.4s; }
+        .cover-date span:nth-child(9) { animation-delay: 2.5s; }
+        .cover-date span:nth-child(10) { animation-delay: 2.6s; }
+
+        @keyframes digitPop {
+            from { opacity: 0; transform: translateY(20px) scale(0.8); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cover-subtitle {
+            font-size: clamp(14px, 3vw, 17px);
+            color: var(--slate);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-top: clamp(16px, 3vw, 24px);
+            opacity: 0;
+            animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 2.2s forwards;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: env(safe-area-inset-bottom, 40px);
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            color: var(--slate);
+            font-size: 11px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeIn 1s ease 2.8s forwards, indicatorBounce 2.5s ease-in-out 3.5s infinite;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        @keyframes fadeIn { to { opacity: 0.5; } }
+        @keyframes indicatorBounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        .scroll-indicator svg { width: 24px; height: 24px; stroke: currentColor; }
+
+        /* ============ SCENE 2: TIMELINE / STORY ============ */
+        .scene--story {
+            background: linear-gradient(180deg, var(--paper) 0%, var(--paper-warm) 100%);
+            padding: clamp(60px, 12vh, 100px) 24px;
+        }
+
+        .story-container {
+            position: relative;
+            z-index: 10;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .story-header {
+            text-align: center;
+            margin-bottom: clamp(40px, 8vw, 60px);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .story-header.visible { opacity: 1; transform: translateY(0); }
+
+        .story-label {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(13px, 2.5vw, 15px);
+            color: var(--gold);
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .story-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(36px, 8vw, 56px);
+            font-weight: 300;
+            letter-spacing: -0.01em;
+            line-height: 1.15;
+            color: var(--ink);
+        }
+
+        .story-title em { font-style: italic; color: var(--rose); font-weight: 400; }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: clamp(30px, 6vw, 50px);
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 14px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--rose-pale), var(--rose), var(--gold-pale));
+            opacity: 0.5;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: clamp(40px, 8vw, 60px);
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .timeline-item.visible { opacity: 1; transform: translateX(0); }
+
+        .timeline-marker {
+            position: absolute;
+            left: -32px;
+            top: 4px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--paper);
+            border: 2px solid var(--rose);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 4px var(--paper), 0 8px 24px var(--shadow-rose);
+            z-index: 2;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .timeline-marker::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--rose);
+            transform: scale(0);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+        }
+
+        .timeline-item.visible .timeline-marker::after { transform: scale(1); }
+        .timeline-item.visible .timeline-marker { border-color: var(--gold); box-shadow: 0 0 0 4px var(--paper), 0 8px 24px var(--shadow-gold); }
+
+        .timeline-date {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(14px, 2.8vw, 17px);
+            color: var(--gold);
+            margin-bottom: 8px;
+            letter-spacing: 0.1em;
+        }
+
+        .timeline-content {
+            background: var(--mist);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: clamp(20px, 4vw, 28px);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 24px var(--shadow-soft);
+        }
+
+        .timeline-text {
+            font-size: clamp(14px, 2.5vw, 16px);
+            line-height: 1.7;
+            color: var(--charcoal);
+        }
+
+        .timeline-text strong { color: var(--rose); font-weight: 500; }
+
+        /* ============ SCENE 3: PHOTO GALLERY ============ */
+        .scene--gallery {
+            background: var(--ink);
+            padding: clamp(60px, 10vh, 100px) 16px;
+        }
+
+        .gallery-header {
+            text-align: center;
+            margin-bottom: clamp(32px, 6vw, 48px);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gallery-header.visible { opacity: 1; transform: translateY(0); }
+
+        .gallery-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(32px, 7vw, 52px);
+            font-weight: 300;
+            letter-spacing: -0.01em;
+            color: var(--paper);
+            margin-bottom: 8px;
+        }
+
+        .gallery-title em { font-style: italic; color: var(--rose); }
+
+        .gallery-count {
+            font-size: 13px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        /* Masonry-like gallery */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 100%;
+        }
+
+        @media (max-width: 480px) {
+            .gallery-grid { grid-template-columns: 1fr; }
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 3/4;
+            opacity: 0;
+            transform: scale(0.9) translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+        }
+
+        .gallery-item.visible { opacity: 1; transform: scale(1) translateY(0); }
+
+        .gallery-item:nth-child(1) { transition-delay: 0.1s; grid-row: span 2; aspect-ratio: 3/8; }
+        .gallery-item:nth-child(2) { transition-delay: 0.2s; }
+        .gallery-item:nth-child(3) { transition-delay: 0.3s; }
+        .gallery-item:nth-child(4) { transition-delay: 0.4s; }
+        .gallery-item:nth-child(5) { transition-delay: 0.5s; }
+        .gallery-item:nth-child(6) { transition-delay: 0.6s; }
+        .gallery-item:nth-child(7) { transition-delay: 0.7s; grid-column: span 2; aspect-ratio: 8/3; }
+        @media (max-width: 480px) {
+            .gallery-item:nth-child(1) { grid-row: span 1; aspect-ratio: 3/4; }
+            .gallery-item:nth-child(7) { grid-column: span 1; aspect-ratio: 3/4; }
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+        }
+
+        .gallery-item:active img,
+        .gallery-item:hover img {
+            transform: scale(1.08);
+            filter: brightness(1.1) saturate(1.2);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 50%, rgba(10,8,12,0.7));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+        }
+
+        .gallery-item:active .gallery-overlay,
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+        .gallery-caption {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(14px, 2.5vw, 18px);
+            color: var(--paper);
+            text-shadow: 0 2px 12px var(--shadow-soft);
+            transform: translateY(10px);
+            transition: transform 0.4s ease;
+        }
+
+        .gallery-item:active .gallery-caption,
+        .gallery-item:hover .gallery-caption { transform: translateY(0); }
+
+        /* ============ SCENE 4: MESSAGE / LETTER ============ */
+        .scene--letter {
+            background: linear-gradient(180deg, var(--paper-warm) 0%, var(--paper) 100%);
+            padding: clamp(60px, 10vh, 100px) 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .letter-container {
+            position: relative;
+            z-index: 10;
+            max-width: 520px;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(40px) scale(0.98);
+            transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .letter-container.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+        .letter {
+            background: var(--paper);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: clamp(32px, 6vw, 48px);
+            box-shadow:
+                0 0 0 1px var(--glass-border),
+                0 24px 60px -12px var(--shadow-soft),
+                0 0 80px -20px var(--shadow-rose);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .letter::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, var(--rose-pale) 0%, transparent 70%);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .letter::after {
+            content: '✉️';
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 28px;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .letter-header {
+            text-align: center;
+            margin-bottom: clamp(24px, 5vw, 36px);
+            padding-bottom: clamp(20px, 4vw, 28px);
+            border-bottom: 1px solid var(--glass-border);
+            position: relative;
+        }
+
+        .letter-header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--rose), var(--gold));
+            border-radius: 2px;
+        }
+
+        .letter-salutation {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(20px, 4.5vw, 28px);
+            color: var(--rose);
+            margin-bottom: 8px;
+        }
+
+        .letter-date {
+            font-size: 12px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .letter-body {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(16px, 3.2vw, 20px);
+            line-height: 1.8;
+            color: var(--charcoal);
+            white-space: pre-line;
+        }
+
+        .letter-body em { font-style: italic; color: var(--rose); }
+        .letter-body strong { font-weight: 500; color: var(--ink); }
+
+        .letter-signature {
+            margin-top: clamp(28px, 5vw, 40px);
+            padding-top: clamp(20px, 4vw, 28px);
+            border-top: 1px solid var(--glass-border);
+            text-align: right;
+        }
+
+        .letter-closing {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(16px, 3vw, 20px);
+            color: var(--slate);
+            margin-bottom: 8px;
+        }
+
+        .letter-name {
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            font-size: clamp(14px, 2.5vw, 16px);
+            color: var(--gold);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        /* ============ SCENE 5: FOREVER / COUNTER ============ */
+        .scene--forever {
+            background: var(--ink);
+            padding: clamp(60px, 10vh, 100px) 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .forever-content {
+            position: relative;
+            z-index: 10;
+            max-width: 500px;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .forever-content.visible { opacity: 1; transform: translateY(0); }
+
+        .forever-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(36px, 9vw, 64px);
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            color: var(--paper);
+            margin-bottom: clamp(24px, 5vw, 36px);
+        }
+
+        .forever-title em { font-style: italic; color: var(--rose); font-weight: 400; }
+
+        /* Counter Grid */
+        .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: clamp(12px, 3vw, 20px);
+            margin-bottom: clamp(40px, 8vw, 60px);
+        }
+
+        .counter-card {
+            background: var(--mist-dark);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: clamp(24px, 5vw, 32px) clamp(16px, 3vw, 24px);
+            backdrop-filter: blur(20px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .counter-card:active {
+            transform: translateY(-6px) scale(1.02);
+            border-color: var(--rose);
+            box-shadow: 0 20px 40px -12px var(--shadow-rose);
+        }
+
+        .counter-value {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(48px, 12vw, 80px);
+            font-weight: 300;
+            line-height: 1;
+            color: var(--rose);
+            margin-bottom: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .counter-card:active .counter-value { color: var(--gold); }
+
+        .counter-label {
+            font-size: clamp(11px, 2.2vw, 13px);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--gold);
+            opacity: 0.8;
+        }
+
+        .forever-message {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(18px, 3.5vw, 24px);
+            line-height: 1.5;
+            color: var(--rose-soft);
+            margin-bottom: clamp(32px, 6vw, 48px);
+        }
+
+        .forever-message em { color: var(--gold-light); font-style: normal; }
+
+        .forever-promise {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, var(--rose-pale), var(--gold-pale));
+            border-radius: 100px;
+            font-size: clamp(13px, 2.5vw, 15px);
+            color: var(--ink);
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            box-shadow: 0 8px 32px var(--shadow-rose);
+            animation: promisePulse 4s ease-in-out infinite;
+        }
+
+        @keyframes promisePulse {
+            0%, 100% { box-shadow: 0 8px 32px var(--shadow-rose); }
+            50% { box-shadow: 0 12px 48px var(--shadow-gold); }
+        }
+
+        .promise-icon { font-size: 1.2em; animation: heartBeat 1.2s ease-in-out infinite; }
+        @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+        /* ============ MUSIC PLAYER ============ */
+        .music-player {
+            position: fixed;
+            bottom: env(safe-area-inset-bottom, 24px);
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 24px;
+            background: var(--mist);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 12px 40px var(--shadow-soft);
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: auto;
+        }
+
+        .music-player.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .music-toggle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--rose), var(--rose-soft));
+            border: none;
+            color: var(--paper);
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 16px var(--shadow-rose);
+        }
+
+        .music-toggle:active { transform: scale(0.95); }
+        .music-toggle.playing { animation: musicPulse 2s ease-in-out infinite; }
+
+        @keyframes musicPulse {
+            0%, 100% { box-shadow: 0 4px 16px var(--shadow-rose), 0 0 0 0 var(--shadow-rose); }
+            50% { box-shadow: 0 4px 16px var(--shadow-rose), 0 0 0 20px transparent; }
+        }
+
+        .music-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .music-title {
+            font-size: clamp(13px, 2.5vw, 15px);
+            font-weight: 500;
+            color: var(--ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .music-progress {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--slate);
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 3px;
+            background: var(--glass-border);
+            border-radius: 3px;
+            overflow: hidden;
+            min-width: 60px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--rose), var(--gold));
+            border-radius: 3px;
+            transition: width 0.1s linear;
+        }
+
+        .music-time { font-variant-numeric: tabular-nums; min-width: 40px; text-align: right; }
+
+        /* ============ MODAL ============ */
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(10, 8, 12, 0.98);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal.open { opacity: 1; visibility: visible; }
+
+        .modal-img {
+            max-width: 92vw;
+            max-height: 85vh;
+            object-fit: contain;
+            transform: scale(0.85);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+        }
+
+        .modal.open .modal-img { transform: scale(1); }
+
+        .modal-close {
+            position: fixed;
+            top: env(safe-area-inset-top, 24px);
+            right: env(safe-area-inset-right, 24px);
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--mist-dark);
+            border: 1px solid var(--glass-border);
+            color: var(--paper);
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transform: scale(0.8) rotate(-90deg);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+            backdrop-filter: blur(10px);
+            z-index: 201;
+        }
+
+        .modal.open .modal-close { opacity: 1; transform: scale(1) rotate(0deg); }
+        .modal-close:active { background: var(--rose); border-color: var(--rose); transform: scale(0.95); }
+
+        .modal-nav {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--mist-dark);
+            border: 1px solid var(--glass-border);
+            color: var(--paper);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+            backdrop-filter: blur(10px);
+            z-index: 201;
+        }
+
+        .modal.open .modal-nav { opacity: 0.7; }
+        .modal-nav:active { opacity: 1; background: var(--rose); border-color: var(--rose); transform: translateY(-50%) scale(1.1); }
+        .modal-nav--prev { left: env(safe-area-inset-left, 20px); }
+        .modal-nav--next { right: env(safe-area-inset-right, 20px); }
+
+        .modal-counter {
+            position: fixed;
+            bottom: env(safe-area-inset-bottom, 30px);
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 16px;
+            color: var(--gold);
+            opacity: 0;
+            transition: opacity 0.3s ease 0.2s;
+            z-index: 201;
+        }
+        .modal.open .modal-counter { opacity: 1; }
+
+        /* ============ SPARKLE BURST ============ */
+        .sparkle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 150;
+            font-size: clamp(18px, 3vw, 24px);
+            animation: sparkleLife 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes sparkleLife {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+            100% { transform: scale(1.5) rotate(360deg); opacity: 0; }
+        }
+
+        /* ============ FLOATING ELEMENTS ============ */
+        .floating-hearts {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .float-heart {
+            position: absolute;
+            font-size: clamp(16px, 3vw, 28px);
+            opacity: 0;
+            animation: floatHeart 18s infinite ease-in-out;
+            filter: drop-shadow(0 4px 16px var(--shadow-rose));
+        }
+
+        @keyframes floatHeart {
+            0% { transform: translateY(110vh) translateX(var(--dx, 0)) scale(0.5) rotate(-20deg); opacity: 0; }
+            8% { opacity: 0.5; }
+            30% { opacity: 0.8; transform: translateY(60vh) translateX(calc(var(--dx, 0) * 0.5)) scale(1) rotate(10deg); }
+            70% { opacity: 0.5; transform: translateY(20vh) translateX(calc(var(--dx, 0) * 1.2)) scale(1.1) rotate(-15deg); }
+            100% { transform: translateY(-20vh) translateX(var(--dx, 0)) scale(0.7) rotate(20deg); opacity: 0; }
+        }
+
+        /* ============ SCROLL PROGRESS ============ */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--rose), var(--gold));
+            transform-origin: left center;
+            transform: scaleX(0);
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        /* ============ RESPECT REDUCED MOTION ============ */
+        @media (prefers-reduced-motion: reduce) {
+            .cover-title, .cover-divider, .cover-date span, .cover-subtitle,
+            .scroll-indicator, .story-header, .timeline-item, .gallery-header,
+            .gallery-item, .letter-container, .forever-content,
+            .music-player, .float-heart, .sparkle,
+            .modal-img, .modal-close, .modal-nav, .modal-counter,
+            .counter-card, .music-toggle.playing, .forever-promise {
+                animation: none !important;
+                transition: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+            .timeline-item, .gallery-item, .story-header, .gallery-header,
+            .letter-container, .forever-content { opacity: 1 !important; transform: none !important; }
+            .music-player { opacity: 1 !important; transform: translateX(-50%) translateY(0) !important; }
+            .modal-close, .modal-nav { opacity: 1 !important; transform: translateY(-50%) !important; }
+            .modal-nav--prev { transform: translateY(-50%) !important; }
+            .modal-nav--next { transform: translateY(-50%) !important; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+
+    <!-- Floating hearts background -->
+    <div class="floating-hearts" aria-hidden="true" id="floatingHearts"></div>
+
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+    <!-- Main scrollable content -->
+    <div class="scroll-wrapper" id="scrollWrapper">
+        <!-- SCENE 1: COVER -->
+        <section class="scene scene--cover" data-scene="cover">
+            <div class="parallax-layer parallax-layer--back" data-speed="0.3" aria-hidden="true">
+                <div class="parallax-gradient" style="width:100%;height:100%;background:radial-gradient(ellipse at center, var(--rose-pale) 0%, transparent 70%);opacity:0.4;"></div>
+            </div>
+            <div class="parallax-layer parallax-layer--mid" data-speed="0.15" aria-hidden="true">
+                <div class="parallax-gradient" style="width:100%;height:100%;background:radial-gradient(ellipse at 30% 70%, var(--gold-pale) 0%, transparent 60%);opacity:0.3;"></div>
+            </div>
+
+            <div class="cover-content">
+                <h1 class="cover-title">
+                    Наша<br><em>история</em>
+                </h1>
+                <div class="cover-divider" aria-hidden="true"></div>
+                <div class="cover-date" id="coverDate" aria-label="29 ноября 2024 года"></div>
+                <p class="cover-subtitle">Сделано с любовью для Женьки</p>
+            </div>
+
+            <div class="scroll-indicator" aria-hidden="true">
+                <span>Прокрути</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14M19 12l-7 7-7-7"/>
+                </svg>
+            </div>
+        </section>
+
+        <!-- SCENE 2: STORY TIMELINE -->
+        <section class="scene scene--story" data-scene="story">
+            <div class="parallax-layer parallax-layer--back" data-speed="0.2" aria-hidden="true">
+                <div class="parallax-gradient" style="width:100%;height:100%;background:linear-gradient(180deg, transparent, var(--rose-pale));opacity:0.3;"></div>
+            </div>
+
+            <div class="story-container">
+                <header class="story-header" id="storyHeader">
+                    <span class="story-label">Хронология</span>
+                    <h2 class="story-title">Как всё <em>начиналось</em></h2>
+                </header>
+
+                <div class="timeline" id="timeline">
+                    <!-- Timeline items inserted by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SCENE 3: PHOTO GALLERY -->
+        <section class="scene scene--gallery" data-scene="gallery">
+            <div class="parallax-layer parallax-layer--back" data-speed="0.15" aria-hidden="true">
+                <div class="parallax-gradient" style="width:100%;height:100%;background:radial-gradient(ellipse at center, rgba(201,90,110,0.1) 0%, transparent 70%);"></div>
+            </div>
+
+            <header class="gallery-header" id="galleryHeader">
+                <h2 class="gallery-title">Наши <em>моменты</em></h2>
+                <p class="gallery-count" id="galleryCount">7 фотографий</p>
+            </header>
+
+            <div class="gallery-grid" id="galleryGrid" role="list" aria-label="Наши фото вместе">
+                <!-- Gallery items inserted by JS -->
+            </div>
+        </section>
+
+        <!-- SCENE 4: LETTER -->
+        <section class="scene scene--letter" data-scene="letter">
+            <div class="parallax-layer parallax-layer--back" data-speed="0.2" aria-hidden="true">
+                <div class="parallax-gradient" style="width:100%;height:100%;background:radial-gradient(ellipse at center, var(--gold-pale) 0%, transparent 70%);opacity:0.4;"></div>
+            </div>
+
+            <div class="letter-container" id="letterContainer">
+                <article class="letter">
+                    <header class="letter-header">
+                        <p class="letter-salutation">Моя дорогая Женька,</p>
+                        <p class="letter-date" id="letterDate"></p>
+                    </header>
+                    <div class="letter-body" id="letterBody"></div>
+                    <footer class="letter-signature">
+                        <p class="letter-closing">С бесконечной любовью,</p>
+                        <p class="letter-name">твой</p>
+                    </footer>
+                </article>
+            </div>
+        </section>
+
+        <!-- SCENE 5: FOREVER -->
+        <section class="scene scene--forever" data-scene="forever">
+            <div class="parallax-layer parallax-layer--back" data-speed="0.3" aria-hidden="true">
+                <div class="parallax-gradient" style="width:100%;height:100%;background:radial-gradient(ellipse at center, var(--rose-pale) 0%, var(--gold-pale) 50%, transparent 80%);opacity:0.5;"></div>
+            </div>
+            <div class="parallax-layer parallax-layer--mid" data-speed="0.1" aria-hidden="true">
+                <div class="parallax-gradient" style="width:100%;height:100%;background:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22 opacity=%22.03%22>♥</text></svg>');background-size:200px;animation:patternMove 60s linear infinite;"></div>
+            </div>
+
+            <div class="forever-content" id="foreverContent">
+                <h2 class="forever-title">И это <em>навсегда</em></h2>
+
+                <div class="counter-grid" id="counterGrid" aria-live="polite" aria-label="Время вместе">
+                    <!-- Counter cards inserted by JS -->
+                </div>
+
+                <p class="forever-message">
+                    Каждая секунда с тобой — это подарок.<br>
+                    Спасибо за <em>731 день</em> счастья<br>
+                    и за все, что будет впереди.
+                </p>
+
+                <div class="forever-promise" aria-label="Обещание быть вместе">
+                    <span class="promise-icon">♥</span>
+                    <span>Общаю любить тебя каждый день</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Music Player -->
+    <div class="music-player" id="musicPlayer" role="region" aria-label="Музыкальный плеер">
+        <button class="music-toggle" id="musicToggle" aria-label="Включить музыку" aria-pressed="false">
+            <span id="musicIcon">♪</span>
+        </button>
+        <div class="music-info">
+            <span class="music-title" id="musicTitle">iluvZhenya</span>
+            <div class="music-progress">
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <span class="music-time" id="musicTime">0:00 / 0:00</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Modal -->
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Полноэкранное фото">
+        <button class="modal-close" id="modalClose" aria-label="Закрыть">×</button>
+        <button class="modal-nav modal-nav--prev" id="modalPrev" aria-label="Предыдущее фото">‹</button>
+        <button class="modal-nav modal-nav--next" id="modalNext" aria-label="Следующее фото">›</button>
+        <img class="modal-img" id="modalImg" src="" alt="">
+        <div class="modal-counter" id="modalCounter"></div>
+    </div>
+
+    <!-- Audio -->
+    <audio id="bgMusic" loop preload="metadata" crossorigin="anonymous">
+        <source src="assets/iluvZhenya.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // ============ CONFIGURATION ============
+        const CONFIG = {
+            partnerName: 'Женька',
+            myName: 'Ты',
+            startDate: '2024-11-29', // YYYY-MM-DD
+            photos: [
+                { file: '1.jpg', caption: 'Первое свидание' },
+                { file: '2.jpg', caption: 'Вместе у моря' },
+                { file: '3.jpg', caption: 'Твоя улыбка' },
+                { file: '4.jpg', caption: 'Просто мы' },
+                { file: '5.jpg', caption: 'Вечерний прогулки' },
+                { file: '6.jpg', caption: 'Счастливые моменты' },
+                { file: 'E0FDE95B-8FA3-4249-87D8-933C614898BE.jpg', caption: 'Любимое фото' },
+            ],
+            timeline: [
+                { date: '29.11.2024', text: 'Наше первое свидание. Ты пришла в мою жизнь и мир стал ярче. С тех пор каждый день — это подарок.' },
+                { date: 'Декабрь 2024', text: 'Первые снежинки, первые поцелуи, первые «люблю». Мы узнавали друг друга и не могли наесться взглядов.' },
+                { date: 'Январь 2025', text: 'Новый год вместе. Желания за загаданные под бой курантов — о нас. И они сбываются каждый день.' },
+                { date: 'Весна 2025', text: 'Цветущие сады, долгие прогулки, планы на будущее. Ты стала моим домом.' },
+                { date: 'Лето 2025', text: 'Море, закаты, соль на губах и твоя рука в моей. Лучшие каникулы всей жизни.' },
+                { date: 'Осень 2025', text: 'Дождливые вечера под пледом, горячий кофе и бесконечные разговоры о всём на свете.' },
+                { date: 'Сейчас', text: '731 день вместе. И это только начало. Люблю тебя бесконечно, моя Женька.' },
+            ],
+            letter: `Моя дорогая Женька,
+
+Пишу это, пока ты находишься дома. Смотрю на тебя и не верю в своё счастье — что ты моя, что мы вместе, что из миллионов людей вселенная свела именно нас.
+
+Помнишь 29 ноября? Я был так взволнован, что даже забыл, как меня зовут. Но ты ответила взаимностью — и всё страх ушёл. Твоя улыбка стала моим домом, твои глаза — моим любимым местом, твой смех — лучшей музыкой.
+
+За эти 731 день ты научила меня так многому: любить без страха, доверять полностью, радоваться мелочам. Ты делаешь обычные дни праздниками, а сложные — преодолимыми. Рядом с тобой я стал лучше, сильнее, счастливее.
+
+Спасибо за твою нежность, за терпение ко мне, за то, что ты есть. За каждое «доброе утро», за обнимашки, за поддержку в трудные моменты, за то, что веришь в меня даже когда я сам не верю.
+
+Хочу стареть рядом с тобой. Хочу тысячи ещё таких дней. Хочу, чтобы ты была счастлива каждый день своей жизни.
+
+Люблю тебя бесконечно. Твой навсегда.`,
+            musicTitle: 'iluvZhenya',
+        };
+        // =======================================
+
+        // DOM Elements
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const scrollWrapper = document.getElementById('scrollWrapper');
+        const scrollProgress = document.getElementById('scrollProgress');
+        const floatingHearts = document.getElementById('floatingHearts');
+        const coverDate = document.getElementById('coverDate');
+        const storyHeader = document.getElementById('storyHeader');
+        const timeline = document.getElementById('timeline');
+        const galleryHeader = document.getElementById('galleryHeader');
+        const galleryGrid = document.getElementById('galleryGrid');
+        const galleryCount = document.getElementById('galleryCount');
+        const letterContainer = document.getElementById('letterContainer');
+        const letterDate = document.getElementById('letterDate');
+        const letterBody = document.getElementById('letterBody');
+        const foreverContent = document.getElementById('foreverContent');
+        const counterGrid = document.getElementById('counterGrid');
+        const musicPlayer = document.getElementById('musicPlayer');
+        const musicToggle = document.getElementById('musicToggle');
+        const musicIcon = document.getElementById('musicIcon');
+        const musicTitle = document.getElementById('musicTitle');
+        const progressFill = document.getElementById('progressFill');
+        const musicTime = document.getElementById('musicTime');
+        const bgMusic = document.getElementById('bgMusic');
+        const modal = document.getElementById('modal');
+        const modalImg = document.getElementById('modalImg');
+        const modalClose = document.getElementById('modalClose');
+        const modalPrev = document.getElementById('modalPrev');
+        const modalNext = document.getElementById('modalNext');
+        const modalCounter = document.getElementById('modalCounter');
+
+        // State
+        let particles = [];
+        let animationId = null;
+        let floatingHeartElements = [];
+        let currentModalIndex = 0;
+        let isMusicPlaying = false;
+        let musicLoaded = false;
+        let scrollTimeout = null;
+        let revealedScenes = new Set();
+
+        // ============ UTILITIES ============
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function formatDate(date) {
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            return date.toLocaleDateString('ru-RU', options);
+        }
+
+        function getTimeTogether() {
+            const start = new Date(CONFIG.startDate);
+            const now = new Date();
+            const diff = now - start;
+            return {
+                totalMs: diff,
+                days: Math.floor(diff / 86400000),
+                hours: Math.floor((diff % 86400000) / 3600000),
+                minutes: Math.floor((diff % 3600000) / 60000),
+                seconds: Math.floor((diff % 60000) / 1000),
+            };
+        }
+
+        // ============ CANVAS PARTICLES ============
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            canvas.style.width = window.innerWidth + 'px';
+            canvas.style.height = window.innerHeight + 'px';
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.scale(dpr, dpr);
+        }
+
+        class Particle {
+            constructor() { this.reset(true); }
+            reset(initial = false) {
+                this.x = Math.random() * window.innerWidth;
+                this.y = initial ? Math.random() * window.innerHeight : window.innerHeight + Math.random() * 200;
+                this.size = Math.random() * 2 + 0.5;
+                this.baseSize = this.size;
+                this.speedY = -(Math.random() * 0.6 + 0.2);
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.4 + 0.05;
+                this.isHeart = Math.random() > 0.7;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.01;
+                this.color = this.isHeart ?
+                    `rgba(201, 90, 110, ${this.opacity})` :
+                    `rgba(196, 154, 58, ${this.opacity})`;
+                this.phase = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX + Math.sin(this.phase) * 0.2;
+                this.phase += 0.01;
+                this.rotation += this.rotationSpeed;
+                this.size = this.baseSize + Math.sin(this.phase * 2) * 0.3;
+                if (this.y < -20 || this.x < -20 || this.x > window.innerWidth + 20) {
+                    this.reset();
+                    this.y = window.innerHeight + 10;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                if (this.isHeart) {
+                    const s = this.size * 3;
+                    ctx.beginPath();
+                    ctx.moveTo(0, s * 0.3);
+                    ctx.bezierCurveTo(0, 0, -s, 0, -s, s * 0.6);
+                    ctx.bezierCurveTo(-s, s, 0, s * 1.6, 0, s * 2.2);
+                    ctx.bezierCurveTo(0, s * 1.6, s, s, s, s * 0.6);
+                    ctx.bezierCurveTo(s, 0, 0, 0, 0, s * 0.3);
+                    ctx.fill();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            const count = Math.min(60, Math.floor(window.innerWidth * window.innerHeight / 2500));
+            particles = Array.from({ length: count }, () => new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            particles.forEach(p => { p.update(); p.draw(); });
+            animationId = requestAnimationFrame(animateParticles);
+        }
+
+        // ============ FLOATING HEARTS ============
+        function createFloatingHearts() {
+            floatingHearts.innerHTML = '';
+            const symbols = ['♥', '♡', '♥', '♡'];
+            for (let i = 0; i < 12; i++) {
+                const el = document.createElement('span');
+                el.className = 'float-heart';
+                el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                el.style.left = (5 + Math.random() * 90) + '%';
+                el.style.setProperty('--dx', (Math.random() - 0.5) * 60 + 'vw');
+                el.style.animationDelay = (Math.random() * 18) + 's';
+                el.style.animationDuration = (16 + Math.random() * 6) + 's';
+                el.style.color = Math.random() > 0.5 ? 'var(--rose)' : 'var(--gold)';
+                floatingHearts.appendChild(el);
+                floatingHeartElements.push(el);
+            }
+        }
+
+        // ============ SCENE REVEAL ON SCROLL ============
+        function checkSceneVisibility() {
+            const scrollY = scrollWrapper.scrollTop;
+            const viewportHeight = window.innerHeight;
+            const scenes = document.querySelectorAll('.scene');
+
+            scenes.forEach((scene, index) => {
+                const rect = scene.getBoundingClientRect();
+                const sceneTop = rect.top;
+                const sceneBottom = rect.bottom;
+                const isVisible = sceneBottom > viewportHeight * 0.15 && sceneTop < viewportHeight * 0.85;
+
+                if (isVisible && !revealedScenes.has(index)) {
+                    revealedScenes.add(index);
+                    triggerSceneAnimations(index, scene);
+                }
+            });
+
+            // Update scroll progress
+            const maxScroll = scrollWrapper.scrollHeight - viewportHeight;
+            const progress = Math.min(scrollY / maxScroll, 1);
+            scrollProgress.style.transform = `scaleX(${progress})`;
+        }
+
+        function triggerSceneAnimations(index, scene) {
+            switch(index) {
+                case 1: // Story
+                    storyHeader.classList.add('visible');
+                    animateTimelineItems();
+                    break;
+                case 2: // Gallery
+                    galleryHeader.classList.add('visible');
+                    animateGalleryItems();
+                    break;
+                case 3: // Letter
+                    letterContainer.classList.add('visible');
+                    break;
+                case 4: // Forever
+                    foreverContent.classList.add('visible');
+                    break;
+            }
+        }
+
+        function animateTimelineItems() {
+            const items = timeline.querySelectorAll('.timeline-item');
+            items.forEach((item, i) => {
+                setTimeout(() => item.classList.add('visible'), i * 150);
+            });
+        }
+
+        function animateGalleryItems() {
+            const items = galleryGrid.querySelectorAll('.gallery-item');
+            items.forEach((item, i) => {
+                setTimeout(() => item.classList.add('visible'), i * 100);
+            });
+        }
+
+        // ============ BUILD CONTENT ============
+        function buildCoverDate() {
+            const dateStr = CONFIG.startDate;
+            const parts = dateStr.split('-');
+            const formatted = `${parts[2]}.${parts[1]}.${parts[0]}`;
+            coverDate.innerHTML = formatted.split('').map(d => `<span>${d}</span>`).join('');
+        }
+
+        function buildTimeline() {
+            timeline.innerHTML = '';
+            CONFIG.timeline.forEach((item, i) => {
+                const el = document.createElement('div');
+                el.className = 'timeline-item';
+                el.style.transitionDelay = `${i * 100}ms`;
+                el.innerHTML = `
+                    <div class="timeline-marker" aria-hidden="true"></div>
+                    <div class="timeline-date">${item.date}</div>
+                    <div class="timeline-content">
+                        <p class="timeline-text">${item.text}</p>
+                    </div>
+                `;
+                timeline.appendChild(el);
+            });
+        }
+
+        function buildGallery() {
+            galleryGrid.innerHTML = '';
+            galleryCount.textContent = `${CONFIG.photos.length} фотографий`;
+
+            CONFIG.photos.forEach((photo, i) => {
+                const el = document.createElement('div');
+                el.className = 'gallery-item';
+                el.setAttribute('role', 'listitem');
+                el.setAttribute('tabindex', '0');
+                el.dataset.index = i;
+
+                el.innerHTML = `
+                    <img src="assets/${photo.file}" alt="${photo.caption}" loading="lazy">
+                    <div class="gallery-overlay">
+                        <span class="gallery-caption">${photo.caption}</span>
+                    </div>
+                `;
+
+                const img = el.querySelector('img');
+                img.addEventListener('load', () => img.style.opacity = '1');
+                img.style.opacity = '0';
+                img.style.transition = 'opacity 0.6s ease, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1)';
+
+                el.addEventListener('click', () => openModal(i));
+                el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(i); } });
+
+                galleryGrid.appendChild(el);
+            });
+        }
+
+        function buildLetter() {
+            const today = new Date();
+            letterDate.textContent = formatDate(today);
+            letterBody.textContent = CONFIG.letter;
+        }
+
+        function buildCounter() {
+            const time = getTimeTogether();
+            const counters = [
+                { label: 'Дней', value: time.days, key: 'days' },
+                { label: 'Часов', value: time.hours, key: 'hours' },
+                { label: 'Минут', value: time.minutes, key: 'minutes' },
+                { label: 'Секунд', value: time.seconds, key: 'seconds' },
+            ];
+
+            counterGrid.innerHTML = '';
+            counters.forEach((c, i) => {
+                const el = document.createElement('div');
+                el.className = 'counter-card';
+                el.style.transitionDelay = `${i * 80}ms`;
+                el.innerHTML = `
+                    <div class="counter-value" id="counter-${c.key}">${c.value.toLocaleString('ru-RU')}</div>
+                    <div class="counter-label">${c.label}</div>
+                `;
+                counterGrid.appendChild(el);
+            });
+        }
+
+        function updateCounter() {
+            const time = getTimeTogether();
+            const keys = ['days', 'hours', 'minutes', 'seconds'];
+            keys.forEach(key => {
+                const el = document.getElementById(`counter-${key}`);
+                if (el) {
+                    const newVal = time[key].toLocaleString('ru-RU');
+                    if (el.textContent !== newVal) {
+                        el.style.transform = 'scale(1.15)';
+                        el.style.color = 'var(--gold)';
+                        setTimeout(() => {
+                            el.textContent = newVal;
+                            el.style.transform = 'scale(1)';
+                            el.style.color = '';
+                        }, 100);
+                    }
+                }
+            });
+        }
+
+        // ============ MODAL ============
+        function openModal(index) {
+            currentModalIndex = index;
+            const photo = CONFIG.photos[index];
+            modalImg.src = `assets/${photo.file}`;
+            modalImg.alt = photo.caption;
+            modalCounter.textContent = `${index + 1} / ${CONFIG.photos.length}`;
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            scrollWrapper.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('open');
+            document.body.style.overflow = '';
+            scrollWrapper.style.overflow = '';
+            setTimeout(() => { modalImg.src = ''; }, 400);
+        }
+
+        function navigateModal(dir) {
+            currentModalIndex = (currentModalIndex + dir + CONFIG.photos.length) % CONFIG.photos.length;
+            openModal(currentModalIndex);
+        }
+
+        modalClose.addEventListener('click', closeModal);
+        modalPrev.addEventListener('click', () => navigateModal(-1));
+        modalNext.addEventListener('click', () => navigateModal(1));
+        modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+        document.addEventListener('keydown', e => {
+            if (!modal.classList.contains('open')) return;
+            if (e.key === 'Escape') closeModal();
+            if (e.key === 'ArrowLeft') navigateModal(-1);
+            if (e.key === 'ArrowRight') navigateModal(1);
+        });
+
+        // Touch swipe for modal
+        let modalTouchX = 0;
+        modal.addEventListener('touchstart', e => { modalTouchX = e.touches[0].clientX; }, { passive: true });
+        modal.addEventListener('touchend', e => {
+            const diff = modalTouchX - e.changedTouches[0].clientX;
+            if (Math.abs(diff) > 50) navigateModal(diff > 0 ? 1 : -1);
+        }, { passive: true });
+
+        // ============ MUSIC PLAYER ============
+        musicTitle.textContent = CONFIG.musicTitle;
+
+        bgMusic.addEventListener('loadedmetadata', () => {
+            musicLoaded = true;
+            musicTime.textContent = `0:00 / ${formatTime(bgMusic.duration)}`;
+            musicPlayer.classList.add('visible');
+        });
+
+        bgMusic.addEventListener('timeupdate', () => {
+            if (bgMusic.duration) {
+                const progress = (bgMusic.currentTime / bgMusic.duration) * 100;
+                progressFill.style.width = `${progress}%`;
+                musicTime.textContent = `${formatTime(bgMusic.currentTime)} / ${formatTime(bgMusic.duration)}`;
+            }
+        });
+
+        bgMusic.addEventListener('ended', () => {
+            bgMusic.currentTime = 0;
+            bgMusic.play().catch(() => {});
+        });
+
+        musicToggle.addEventListener('click', async () => {
+            if (!musicLoaded) {
+                try { await bgMusic.load(); } catch(e) { console.log('Music load failed'); }
+            }
+
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                musicIcon.textContent = '♪';
+                musicToggle.classList.remove('playing');
+                musicToggle.setAttribute('aria-pressed', 'false');
+                musicToggle.setAttribute('aria-label', 'Включить музыку');
+            } else {
+                try {
+                    await bgMusic.play();
+                    musicIcon.textContent = '❚❚';
+                    musicToggle.classList.add('playing');
+                    musicToggle.setAttribute('aria-pressed', 'true');
+                    musicToggle.setAttribute('aria-label', 'Пауза');
+                } catch (e) {
+                    console.log('Autoplay blocked:', e);
+                }
+            }
+            isMusicPlaying = !isMusicPlaying;
+        });
+
+        // Seek on progress bar click
+        document.getElementById('progressBar').addEventListener('click', e => {
+            if (!bgMusic.duration) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            bgMusic.currentTime = percent * bgMusic.duration;
+        });
+
+        // ============ SPARKLE BURST ON TAP ============
+        function createSparkleBurst(x, y) {
+            const symbols = ['✦', '✧', '♥', '♡', '✨', '❤', '💖'];
+            const count = 10 + Math.floor(Math.random() * 6);
+
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('span');
+                el.className = 'sparkle';
+                el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                el.style.left = (x + (Math.random() - 0.5) * 80) + 'px';
+                el.style.top = (y + (Math.random() - 0.5) * 80) + 'px';
+                el.style.color = Math.random() > 0.5 ? 'var(--rose)' : 'var(--gold)';
+                el.style.fontSize = (18 + Math.random() * 14) + 'px';
+                el.style.setProperty('--dx', (Math.random() - 0.5) * 40 + 'px');
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 900);
+            }
+        }
+
+        document.addEventListener('click', e => {
+            if (e.target.closest('.music-toggle, .gallery-item, .modal-close, .modal-nav, .counter-card, .timeline-marker')) return;
+            createSparkleBurst(e.clientX, e.clientY);
+        });
+
+        document.addEventListener('touchstart', e => {
+            if (e.target.closest('.music-toggle, .gallery-item, .modal-close, .modal-nav, .counter-card, .timeline-marker, .scroll-wrapper')) return;
+            const touch = e.touches[0];
+            createSparkleBurst(touch.clientX, touch.clientY);
+        }, { passive: true });
+
+        // ============ PARALLAX ON SCROLL ============
+        function updateParallax() {
+            const scrollY = scrollWrapper.scrollTop;
+            document.querySelectorAll('.parallax-layer').forEach(layer => {
+                const speed = parseFloat(layer.dataset.speed) || 0;
+                const y = scrollY * speed;
+                layer.style.transform = `translate3d(0, ${y}px, 0)`;
+            });
+        }
+
+        // ============ SCROLL HANDLER ============
+        function onScroll() {
+            checkSceneVisibility();
+            updateParallax();
+
+            // Show music player after some scroll
+            if (scrollWrapper.scrollTop > 200) {
+                musicPlayer.classList.add('visible');
+            }
+
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                // Scroll ended
+            }, 150);
+        }
+
+        // ============ INIT ============
+        function init() {
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+            createFloatingHearts();
+
+            buildCoverDate();
+            buildTimeline();
+            buildGallery();
+            buildLetter();
+            buildCounter();
+
+            setInterval(updateCounter, 1000);
+
+            scrollWrapper.addEventListener('scroll', onScroll, { passive: true });
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                initParticles();
+            });
+
+            // Initial check
+            checkSceneVisibility();
+
+            // Prevent pull-to-refresh
+            let touchStartY = 0;
+            scrollWrapper.addEventListener('touchstart', e => {
+                touchStartY = e.touches[0].clientY;
+            }, { passive: true });
+
+            scrollWrapper.addEventListener('touchmove', e => {
+                if (scrollWrapper.scrollTop === 0 && e.touches[0].clientY > touchStartY) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            // Trigger first scene (cover) as visible
+            revealedScenes.add(0);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+    <style>
+        /* Pattern animation for forever scene */
+        @keyframes patternMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 200px 200px; }
+        }
+
+        /* Ensure images fade in nicely */
+        .gallery-item img { opacity: 0; }
+        .gallery-item img[style*="opacity: 1"] { opacity: 1; }
+    </style>
+</body>
+</html>
